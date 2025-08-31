@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Sneakers Store 🌟</title>
+<style>
+/* ===== GLOBAL ===== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:#f7f7f7;color:#111;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;border:none;background:none;font-family:inherit;}
+ul{list-style:none;}
+
+/* ===== HEADER ===== */
+header{background:#111;color:#fff;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+header h1{font-size:24px;font-weight:700;}
+nav ul{display:flex;gap:16px;align-items:center;}
+nav li{font-weight:500;}
+.cart-btn{position:relative;font-weight:700;}
+.cart-count{position:absolute;top:-8px;right:-12px;background:#ff4c4c;color:#fff;border-radius:50%;padding:2px 6px;font-size:12px;font-weight:700;}
+
+/* ===== HERO ===== */
+.hero{background:#111;height:60vh;display:flex;justify-content:center;align-items:center;color:#fff;text-align:center;flex-direction:column;font-size:50px;}
+.hero h2{font-size:48px;font-weight:900;}
+.hero p{font-size:24px;margin-top:12px;}
+.hero button{margin-top:20px;background:#ff4c4c;color:#fff;padding:12px 24px;border-radius:8px;font-weight:700;transition:0.3s;font-size:24px;}
+.hero button:hover{background:#e04343;}
+
+/* ===== SEARCH & FILTER ===== */
+.controls{display:flex;justify-content:space-between;flex-wrap:wrap;padding:16px 32px;background:#fff;margin-top:16px;border-radius:8px;gap:12px;}
+.controls input, .controls select{padding:8px 12px;border-radius:6px;border:1px solid #ccc;font-size:16px;}
+
+/* ===== PRODUCTS GRID ===== */
+.products{padding:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
+.product-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.08);transition:0.3s;display:flex;flex-direction:column;}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.15);}
+.product-card img{width:100%;aspect-ratio:1/1;object-fit:cover;}
+.product-info{padding:16px;flex-grow:1;display:flex;flex-direction:column;justify-content:space-between;}
+.product-info h3{font-size:18px;font-weight:700;margin-bottom:8px;}
+.product-info p{font-size:16px;font-weight:600;color:#ff4c4c;margin-bottom:12px;}
+.product-info button{background:#111;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;transition:0.3s;}
+.product-info button:hover{background:#333;}
+
+/* ===== MODAL ===== */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:0.3s;z-index:20;}
+.modal.show{opacity:1;pointer-events:auto;}
+.modal-content{background:#fff;padding:24px;border-radius:12px;max-width:600px;width:90%;position:relative;text-align:center;}
+.modal-content img{width:100%;border-radius:8px;margin-bottom:16px;}
+.modal-content h3{margin-bottom:12px;font-size:24px;font-weight:900;}
+.modal-content p{margin-bottom:12px;font-size:16px;color:#555;}
+.modal-content button{background:#ff4c4c;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;}
+.close-btn{position:absolute;top:12px;right:16px;font-size:24px;font-weight:700;color:#111;cursor:pointer;}
+
+/* ===== CART ===== */
+.cart{position:fixed;top:0;right:-400px;width:360px;height:100vh;background:#fff;box-shadow:-4px 0 20px rgba(0,0,0,0.2);transition:0.3s;padding:24px;z-index:30;display:flex;flex-direction:column;}
+.cart.show{right:0;}
+.cart h3{margin-bottom:24px;font-weight:900;font-size:24px;}
+.cart-items{flex-grow:1;overflow-y:auto;margin-bottom:16px;}
+.cart-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.cart-item img{width:50px;height:50px;object-fit:cover;border-radius:6px;margin-right:12px;}
+.cart-item-info{flex-grow:1;}
+.cart-item-info h4{font-size:16px;font-weight:700;}
+.cart-item-info p{font-size:14px;color:#ff4c4c;font-weight:600;}
+.cart-item button{background:#ff4c4c;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;}
+.cart-total{font-weight:900;font-size:18px;margin-bottom:16px;text-align:right;}
+.checkout-btn{background:#111;color:#fff;padding:12px;border-radius:8px;font-weight:700;transition:0.3s;}
+.checkout-btn:hover{background:#333;}
+
+/* ===== FOOTER ===== */
+footer{background:#111;color:#fff;text-align:center;padding:24px;font-size:16px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>Premium Sneakers 🌟</h1>
+  <nav>
+    <ul>
+      <li>🏠</li>
+      <li>🛒</li>
+      <li>📞</li>
+      <li class="cart-btn" id="cartBtn">Cart <span class="cart-count" id="cartCount">0</span></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h2>🔥👟 Step Up Your Style 👟🔥</h2>
+  <p>Exclusive premium sneakers for trendsetters ✨</p>
+  <button onclick="scrollToProducts()">Shop Now ⬇️</button>
+</section>
+
+<!-- SEARCH & FILTER -->
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Search sneakers...">
+  <select id="categoryFilter">
+    <option value="">All Categories</option>
+    <option value="Running">Running 🏃‍♂️</option>
+    <option value="Casual">Casual 👟</option>
+    <option value="Limited">Limited Edition 💎</option>
+  </select>
+  <select id="priceFilter">
+    <option value="">All Prices</option>
+    <option value="0-199">Under $200</option>
+    <option value="200-249">$200 - $249</option>
+    <option value="250-999">Above $250</option>
+  </select>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="products"></section>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <img src="" id="modalImg">
+    <h3 id="modalTitle"></h3>
+    <p id="modalPrice"></p>
+    <p id="modalDesc"></p>
+    <button id="modalAdd">Add to Cart 🛒</button>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart" id="cart">
+  <h3>Your Cart 🛍️</h3>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-total" id="cartTotal">$0</div>
+  <button class="checkout-btn" onclick="checkout()">Checkout 💳</button>
+</div>
+
+<!-- FOOTER -->
+<footer>&copy; 2025 Premium Sneakers Store 🌟</footer>
+
+<script>
+/* ===== PRODUCTS DATA ===== */
+const products = [
+  {id:1,name:'Air Xtreme',category:'Running',price:249,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=60021`  y6zzzzzzztz',desc:'High performance sneakers for urban style.'},
+  {id:2,name:'Speed Runner',category:'Running',price:199,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',desc:'Lightweight sneakers with premium comfort.'},
+  {id:3,name:'Urban Glide',category:'Casual',price:299,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',desc:'Sleek design meets everyday durability.'},
+  {id:4,name:'Neo Kick',category:'Casual',price:179,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',desc:'Stylish sneakers for active lifestyle.'},
+  {id:5,name:'Flex Max',category:'Limited',price:229,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',desc:'Flexibility and comfort combined.'},
+  {id:6,name:'Air Pulse',category:'Limited',price:199,image:'https://images.unsplash.com/photo-1618354690783-7b3f8b060b16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600',desc:'Premium sneaker for everyday wear.'}
+];
+
+let filteredProducts = [...products];
+
+/* ===== RENDER PRODUCTS ===== */
+const productsContainer = document.getElementById('products');
+function renderProducts(list){
+  productsContainer.innerHTML='';
+  list.forEach(p=>{
+    const card = document.createElement('div'); card.className='product-card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.name}">
+      <div class="product-info">
+        <h3>${p.name}</h3>
+        <p>$${p.price}</p>
+        <button onclick="openModal(${p.id})">View 👀</button>
+      </div>
+    `;
+    productsContainer.appendChild(card);
+  });
+}
+renderProducts(filteredProducts);
+
+/* ===== MODAL ===== */
+const modal = document.getElementById('modal');
+const modalImg = document.getElementById('modalImg');
+const modalTitle = document.getElementById('modalTitle');
+const modalPrice = document.getElementById('modalPrice');
+const modalDesc = document.getElementById('modalDesc');
+const modalAdd = document.getElementById('modalAdd');
+let currentProduct = null;
+function openModal(id){
+  const product = products.find(p=>p.id===id);
+  currentProduct=product;
+  modalImg.src=product.image;
+  modalTitle.textContent=product.name;
+  modalPrice.textContent=`$${product.price}`;
+  modalDesc.textContent=product.desc;
+  modal.classList.add('show');
+}
+document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('show'));
+modal.addEventListener('click',e=>{ if(e.target===modal) modal.classList.remove('show'); });
+
+/* ===== CART ===== */
+let cartItems = [];
+const cartEl = document.getElementById('cart');
+const cartCountEl = document.getElementById('cartCount');
+const cartItemsEl = document.getElementById('cartItems');
+const cartTotalEl = document.getElementById('cartTotal');
+
+modalAdd.addEventListener('click',()=>{
+  if(currentProduct){
+    const item = cartItems.find(i=>i.id===currentProduct.id);
+    if(item) item.qty++;
+    else cartItems.push({...currentProduct,qty:1});
+    updateCart();
+    modal.classList.remove('show');
+    cartEl.classList.add('show');
+  }
+});
+
+document.getElementById('cartBtn').addEventListener('click',()=>cartEl.classList.toggle('show'));
+
+function updateCart(){
+  cartItemsEl.innerHTML='';
+  let total=0;
+  cartItems.forEach(item=>{
+    total+=item.price*item.qty;
+    const div = document.createElement('div'); div.className='cart-item';
+    div.innerHTML = `
+      <img src="${item.image}" alt=" Air xtreme">
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <p>$${item.price} x ${item.qty}</p>
+      </div>
+      <button onclick="removeCartItem(${item.id})">&times;</button>
+    `;
+    cartItemsEl.appendChild(div);
+  });
+  cartTotalEl.textContent = `$${total.toFixed(2)}`;
+  cartCountEl.textContent = cartItems.reduce((a,b)=>a+b.qty,0);
+}
+
+function removeCartItem(id){cartItems = cartItems.filter(i=>i.id!==id); updateCart();}
+function checkout(){if(cartItems.length===0){alert('Your cart is empty!');return;} alert('Thank you for your purchase! 🎉'); cartItems=[]; updateCart();}
+
+/* ===== HERO BUTTON SCROLL ===== */
+function scrollToProducts(){ productsContainer.scrollIntoView({behavior:'smooth'}); }
+
+/* ===== SEARCH & FILTER ===== */
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+const priceFilter = document.getElementById('priceFilter');
+
+function applyFilters(){
+  let filtered = [...products];
+  const search = searchInput.value.toLowerCase();
+  if(search) filtered = filtered.filter(p=>p.name.toLowerCase().includes(search));
+  if(categoryFilter.value) filtered = filtered.filter(p=>p.category===categoryFilter.value);
+  if(priceFilter.value){
+    const [min,max] = priceFilter.value.split('-').map(Number);
+    filtered = filtered.filter(p=>p.price>=min && p.price<=max);
+  }
+  renderProducts(filtered);
+}
+
+searchInput.addEventListener('input',applyFilters);
+categoryFilter.addEventListener('change',applyFilters);
+priceFilter.addEventListener('change',applyFilters);
+
+</script>
+</body>
+</html>

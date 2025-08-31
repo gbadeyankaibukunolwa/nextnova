@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Muksi Coder AI — Expanded</title>
+<style>
+  :root{ --bg:#071026; --card:#071526; --accent:#7c3aed; --muted:#9fb0c8; }
+  *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#021026 0%,#07102a 100%);color:#e6eef8;padding:20px}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .logo{background:var(--accent);padding:10px 14px;border-radius:12px;font-weight:900}
+  .container{display:grid;grid-template-columns:380px 1fr;gap:16px}
+  .panel{background:rgba(255,255,255,0.03);padding:14px;border-radius:12px}
+  label{font-weight:700;font-size:13px}
+  textarea, select, input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  .row{display:flex;gap:8px}
+  .actions{display:flex;gap:8px;margin-top:8px}
+  button{background:linear-gradient(90deg,var(--accent),#4f46e5);border:none;padding:8px 10px;border-radius:8px;color:white;font-weight:800;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+  .output{white-space:pre-wrap;font-family:ui-monospace,Menlo,Monaco,monospace;padding:12px;border-radius:8px;min-height:180px;overflow:auto;border:1px dashed rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+  .samples{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .sample{background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;cursor:pointer}
+  .footer{color:var(--muted);font-size:13px;margin-top:10px}
+  .tabs{display:flex;gap:8px;margin-bottom:8px}
+  .tag{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:999px;font-weight:800}
+  @media(max-width:900px){.container{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Muksi Coder AI — Expanded</div>
+  <div>
+    <div style="font-weight:800">All features added: Python (Pyodide) runner, improved math steps, unit-test generator, templates, debugging helper.</div>
+    <div style="color:var(--muted)">Request: only programming, coding, and math — still enforced.</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><div class="tag">Scope: Programming & Math</div><div class="tag">Local-first</div></div>
+
+    <label for="prompt">Prompt (programming or math)</label>
+    <textarea id="prompt" placeholder="e.g. 'Write unit tests for this Python function' or 'Evaluate (3+5)*(2^3)-4/2'" rows="5"></textarea>
+
+    <div class="row" style="margin-top:8px">
+      <select id="mode">
+        <option value="auto">Detect</option>
+        <option value="programming">Programming</option>
+        <option value="math">Math</option>
+      </select>
+      <select id="language">
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python (Pyodide)</option>
+        <option value="cpp">C++ (template)</option>
+        <option value="java">Java (template)</option>
+      </select>
+      <select id="task">
+        <option value="explain">Explain / Example</option>
+        <option value="run">Run (if supported)</option>
+        <option value="unittest">Generate Unit Tests</option>
+        <option value="debug">Debugging Tips</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button id="askBtn">Generate Answer</button>
+      <button id="runBtn">Run (JS / Py)</button>
+      <button id="copyBtn" class="ghost">Copy Answer</button>
+      <button id="exportBtn" class="ghost">Export .html</button>
+    </div>
+
+    <div class="samples">
+      <div class="sample" data-prompt="Write unit tests for this Python function:\n\ndef add(a,b):\n    return a+b">Write unit tests for a Python add(a,b) function</div>
+      <div class="sample" data-prompt="Explain quicksort complexity and give Python implementation">Explain quicksort and give Python implementation</div>
+      <div class="sample" data-prompt="Evaluate and show steps: (3+5)*(2^3)-4/2">Evaluate and show steps: (3+5)*(2^3)-4/2</div>
+      <div class="sample" data-prompt="Find primes up to N using sieve and include test cases">Sieve primes with tests</div>
+    </div>
+
+    <div class="footer">Notes: Python execution uses Pyodide loaded from CDN (internet required). Java & C++ are provided as templates and unit-test scaffolds; they are not compiled locally. JS and Pyodide can run in the browser. Use Export to save this single-file assistant.</div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:800">Answer</div>
+      <div style="color:var(--muted)">Muksi Coder AI — Expanded</div>
+    </div>
+    <div id="answer" class="output">Ready — ask a programming or math question. Tip: click 'Run' to execute JS or Python (Pyodide).</div>
+
+    <div style="margin-top:10px;display:flex;gap:6px;align-items:center">
+      <label style="font-weight:700">Execution Console</label>
+      <div style="flex:1"></div>
+      <button id="clearConsole" class="ghost">Clear Console</button>
+    </div>
+    <div id="console" class="output" style="min-height:120px;margin-top:8px;background:#031328"></div>
+  </div>
+</div>
+
+<script>
+// Expanded Muksi Coder AI - client-only enhancements
+const promptEl = document.getElementById('prompt');
+const answerEl = document.getElementById('answer');
+const consoleEl = document.getElementById('console');
+const askBtn = document.getElementById('askBtn');
+const runBtn = document.getElementById('runBtn');
+const copyBtn = document.getElementById('copyBtn');
+const exportBtn = document.getElementById('exportBtn');
+const clearConsoleBtn = document.getElementById('clearConsole');
+
+document.querySelectorAll('.sample').forEach(s=> s.addEventListener('click', ()=> promptEl.value = s.dataset.prompt));
+
+function logConsole(...args){ consoleEl.textContent += args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n'; consoleEl.scrollTop = consoleEl.scrollHeight; }
+function clearConsole(){ consoleEl.textContent = ''; }
+clearConsoleBtn.addEventListener('click', clearConsole);
+
+// Simple scope detection reused
+function detectScope(text){
+  text = text.toLowerCase();
+  const mathKeywords = ['integrate','differentiate','derivative','integral','solve','evaluate','sum','sigma','limit','calculate','simplify','factor','matrix','determinant','eigen','sqrt','sin(','cos(', 'tan(', '^'];
+  const progKeywords = ['function','class','loop','variable','javascript','python','c++','java','sort','array','algorithm','regex','api','sql','database','compile','run','debug','git','npm','node','react','css','html','dom'];
+  let m = mathKeywords.some(k=> text.includes(k));
+  let p = progKeywords.some(k=> text.includes(k));
+  if (m && !p) return 'math';
+  if (p && !m) return 'programming';
+  if (m && p) return 'programming';
+  if (/^[0-9\s()+\-*/^.]+$/.test(text.trim())) return 'math';
+  return 'programming';
+}
+
+// Templates + unit test generator
+function generateTemplate(prompt, lang, task){
+  const p = prompt.toLowerCase();
+  if (task === 'unittest'){
+    if (lang === 'python'){
+      // look for a function name simple parse
+      const nameMatch = prompt.match(/def\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/);
+      const funcName = nameMatch ? nameMatch[1] : 'function_to_test';
+      return `# Unit tests for ${funcName}\nimport unittest\n\nfrom usercode import ${funcName}\n\nclass Test${funcName.capitalize? '': ''}(unittest.TestCase):\n    def test_example(self):\n        self.assertEqual(${funcName}(1,2), 3)  # replace with expected\n\nif __name__ == '__main__':\n    unittest.main()`;
+    }
+    if (lang === 'javascript'){
+      return `// Basic Jest-like test (example)\n// You can run with a test runner like Jest or Node+assert\nconst assert = require('assert');\nconst { yourFunction } = require('./usercode');\nassert.strictEqual(yourFunction(1,2), 3);\nconsole.log('Test passed');`;
+    }
+    // For Java/C++ produce skeletons
+    if (lang === 'java'){
+      return `// JUnit skeleton (fill in)
+import static org.junit.Assert.*;
+import org.junit.Test;
+public class ExampleTest {
+  @Test
+  public void testExample(){
+    // assertEquals(expected, YourClass.method(...));
+  }
+}`;
+    }
+    if (lang === 'cpp'){
+      return `// C++ test skeleton using <cassert>
+#include <cassert>
+int main(){
+  // assert(some_condition);
+  return 0;
+}`;
+    }
+  }
+
+  if (task === 'debug'){
+    return `Debugging checklist:\n1) Reproduce the problem with a minimal example.\n2) Add console/log/print statements to narrow down issue.\n3) Check types and edge cases (null/undefined/0/'').\n4) If performance: profile hot loops and heavy allocations.\n5) If build errors: read full compiler error and fix earliest cause.\n6) Share error text and minimal code for targeted help.`;
+  }
+
+  // code templates for common requests
+  if (lang === 'javascript'){
+    if (p.includes('debounce')) return `function debounce(fn, wait){let t;return (...a)=>{clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),wait);};}`;
+    if (p.includes('quicksort')||p.includes('quick sort')) return `function quicksort(a){if(a.length<=1) return a;const p=a[Math.floor(a.length/2)];const l=a.filter(x=>x<p);const m=a.filter(x=>x===p);const r=a.filter(x=>x>p);return [...quicksort(l),...m,...quicksort(r)];}`;
+    if (p.includes('regex') && p.includes('email')) return `const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/;`;
+    return `// JavaScript sample\nfunction example(x){return x;}`;
+  }
+  if (lang === 'python'){
+    if (p.includes('primes')||p.includes('sieve')) return `def primes_upto(n):\n    sieve=[True]*(n+1)\n    sieve[0:2]=[False,False]\n    for i in range(2,int(n**0.5)+1):\n        if sieve[i]:\n            for j in range(i*i,n+1,i): sieve[j]=False\n    return [i for i,v in enumerate(sieve) if v]`;
+    if (p.includes('quicksort')||p.includes('quick sort')) return `def quicksort(a):\n    if len(a)<=1: return a\n    pivot=a[len(a)//2]\n    left=[x for x in a if x<pivot]\n    mid=[x for x in a if x==pivot]\n    right=[x for x in a if x>pivot]\n    return quicksort(left)+mid+quicksort(right)`;
+    return `# Python sample\ndef example(x):\n    return x`;
+  }
+  if (lang === 'cpp'){
+    if (p.includes('quicksort')||p.includes('quick sort')) return `// QuickSort (in-place)\n#include <vector>\nusing namespace std;\nint partition(vector<int>&a,int l,int r){int piv=a[r],i=l;for(int j=l;j<r;j++)if(a[j]<piv)swap(a[i++],a[j]);swap(a[i],a[r]);return i;}\nvoid quicksort(vector<int>&a,int l,int r){if(l<r){int p=partition(a,l,r);quicksort(a,l,p-1);quicksort(a,p+1,r);} }`;
+    return `// C++ sample\nint example(int x){return x;}`;
+  }
+  if (lang === 'java'){
+    return `// Java sample\nclass Example{ static int example(int x){ return x; } }`;
+  }
+}
+
+// Basic math evaluation using math.js (if loaded) or fallback
+function mathEvaluateWithSteps(expr){
+  // prefer math.js if available
+  try{
+    if (window.math){
+      // use math.simplify for step? math.js doesn't provide steps, but we can evaluate and show tokenized parentheses resolution
+      const cleaned = expr.replace(/\^/g,'**');
+      // simple parenthesis step expansion like before
+      let current = cleaned.replace(/\s+/g,'');
+      const steps = [current];
+      while (/\([^()]*\)/.test(current)){
+        current = current.replace(/\([^()]*\)/, (m)=>{ try{ const v = math.evaluate(m.slice(1,-1)); return String(v); }catch(e){ throw e;} });
+        steps.push(current);
+      }
+      const final = math.evaluate(current);
+      return {steps, result: final, original: expr};
+    }
+  }catch(e){ /* fallthrough */ }
+  // fallback to earlier simple evaluator
+  // reuse simple evaluator logic
+  try{
+    const safe = expr.replace(/\^/g,'**').replace(/\s+/g,'');
+    if (!/^[0-9eE+\-*/().**]+$/.test(safe.replace(/\*\*/g,'**'))){ return {error:'Unsupported characters'}; }
+    function quickEval(s){ if (s.includes('**')) s = s.replace(/([0-9\.eE\)]+)\*\*([0-9\.eE\(]+)/g, 'Math.pow($1,$2)'); return Function('return ('+s+')')(); }
+    const steps = []; let current = safe; steps.push(current);
+    while (/\([^()]*\)/.test(current)){
+      current = current.replace(/\([^()]*\)/, (m)=>{ const inner=m.slice(1,-1); const val=quickEval(inner); return String(val); });
+      steps.push(current);
+    }
+    const final = quickEval(current);
+    return {steps,result:final,original:expr};
+  }catch(e){ return {error:'Could not evaluate'}; }
+}
+
+// helpers
+String.prototype.capitalize = function(){ return this.charAt(0).toUpperCase()+this.slice(1); }
+
+// Main answer generator
+function answerPrompt(){
+  const prompt = promptEl.value.trim(); if(!prompt){ answerEl.textContent='Please type a prompt.'; return; }
+  const forced = document.getElementById('mode').value;
+  const detected = forced==='auto'? detectScope(prompt) : (forced==='math'?'math':'programming');
+  if (['politics','recipe','dating','song','movie','news'].some(w=> prompt.toLowerCase().includes(w))){ answerEl.textContent = 'I only answer programming and math questions.'; return; }
+
+  const lang = document.getElementById('language').value;
+  const task = document.getElementById('task').value;
+
+  if (detected === 'math' || task === 'explain' && /evaluate|solve|simplify|integrate|differentiate|derivative|limit/.test(prompt.toLowerCase())){
+    // math handling
+    if (/integrat|differentiat|derivat|integral|derivative|limit/.test(prompt.toLowerCase())){
+      answerEl.textContent = "I can do numeric evaluation and step-breakdown for arithmetic/algebra. For symbolic calculus I can give guidance or show numeric examples. Try 'evaluate' for numeric results.";
+      return;
+    }
+    const exprMatch = prompt.match(/evaluate[:\s]*([\s\S]+)/i) || prompt.match(/[:\-–]\s*([\s\S]+)/);
+    const expr = exprMatch? exprMatch[1].trim() : prompt;
+    const res = mathEvaluateWithSteps(expr);
+    if (res.error) answerEl.textContent = 'Math error: '+res.error; else {
+      let out = `Expression: ${res.original}\n\nSteps:\n`;
+      res.steps.forEach((s,i)=> out += `${i+1}. ${s}\n`);
+      out += `\nResult: ${res.result}`;
+      answerEl.textContent = out;
+    }
+    return;
+  }
+
+  // programming path: templates, unit tests, debug
+  const generated = generateTemplate(prompt, lang, task);
+  let pre = `Scope: Programming. Language: ${lang.toUpperCase()}\nTask: ${task}\n\n`;
+  answerEl.textContent = pre + generated;
+}
+
+askBtn.addEventListener('click', answerPrompt);
+
+// Run JS or Python using Pyodide
+let pyodide = null;
+let pyodideReady = false;
+let jsWorker = null;
+
+async function loadPyodideIfNeeded(){
+  if (pyodideReady) return pyodide;
+  // load Pyodide dynamically
+  answerEl.textContent = 'Loading Pyodide (this requires internet). Please wait...';
+  try{
+    if (!window.loadPyodide){
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js';
+      document.head.appendChild(s);
+      await new Promise((res,rej)=>{ s.onload=res; s.onerror=rej; });
+    }
+    pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.23.4/full/'});
+    pyodideReady = true;
+    answerEl.textContent = 'Pyodide loaded. You can now run Python snippets.';
+    return pyodide;
+  }catch(e){ answerEl.textContent = 'Failed to load Pyodide: '+e; throw e; }
+}
+
+function createJSWorker(){
+  const src = `self.onmessage=function(e){try{const console={log:(...a)=>{self.postMessage({type:'log',data:a.map(x=>String(x)).join(' ')})}};const result=(function(){${'/* user code */'}\n'+ 'return undefined;' +`})(); self.postMessage({type:'result',data:result});}catch(err){self.postMessage({type:'error',data:String(err)});}};`;
+  const blob = new Blob([src],{type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  try{ const w = new Worker(url); return w; }catch(e){ return null; }
+}
+
+runBtn.addEventListener('click', async ()=>{
+  clearConsole();
+  const lang = document.getElementById('language').value;
+  const content = answerEl.textContent;
+  if (lang === 'javascript'){
+    // try extract code block, else run whole answer
+    const code = content;
+    if (!window.Worker){ logConsole('No Web Worker support'); return; }
+    if (jsWorker) jsWorker.terminate();
+    jsWorker = createJSWorker();
+    if (!jsWorker){ logConsole('Could not create JS worker'); return; }
+    jsWorker.onmessage = (e)=>{
+      if (e.data.type === 'log') logConsole('[log]', e.data.data);
+      else if (e.data.type === 'result') logConsole('[result]', e.data.data);
+      else if (e.data.type === 'error') logConsole('[error]', e.data.data);
+    };
+    // send code - wrap so that console.log in worker works
+    const wrapped = `try{\n${code}\n}catch(e){throw e;}\n`;
+    jsWorker.postMessage({code: wrapped});
+    logConsole('JS code sent to worker (logs will appear here).');
+    return;
+  }
+  if (lang === 'python'){
+    // run via pyodide
+    try{
+      await loadPyodideIfNeeded();
+      // extract code
+      const code = content;
+      logConsole('Running Python code...');
+      const res = await pyodide.runPythonAsync(code);
+      logConsole('Return:', res===undefined? 'None': res);
+    }catch(e){ logConsole('Pyodide error:', String(e)); }
+    return;
+  }
+  logConsole('Running for this language is not supported in the browser. Use templates or copy code to your local toolchain.');
+});
+
+copyBtn.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(answerEl.textContent); copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Copy Answer',1200);}catch(e){copyBtn.textContent='Copy failed'; setTimeout(()=>copyBtn.textContent='Copy Answer',1200);} });
+
+// Export the current page as single-file HTML (self-contained with current content) — creates a downloadable blob
+exportBtn.addEventListener('click', ()=>{
+  const html = `<!doctype html><html>${document.documentElement.innerHTML}</html>`;
+  const blob = new Blob([html],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'muksi-coder-ai-expanded.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// initial ready state
+answerEl.textContent = 'Ready — You can now generate templates, unit tests, math evaluations, and run JavaScript or Python snippets (Pyodide requires internet to load).';
+
+</script>
+</body>
+</html>

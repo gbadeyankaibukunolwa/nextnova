@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Issachar Medical Center</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* Reset & Global */
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Montserrat', sans-serif; }
+body { background:#f0f8ff; color:#333; scroll-behavior:smooth; }
+
+/* Header */
+header {
+  position: fixed; width: 100%; top:0; left:0; background:#0d47a1; color:white;
+  display:flex; justify-content:space-between; align-items:center; padding:20px 50px; z-index:1000;
+}
+header h1 { font-size:28px; font-weight:700; }
+nav a { margin-left:20px; color:white; font-weight:600; transition:0.3s; }
+nav a:hover { color:#b3e5fc; }
+
+/* Hero Section */
+.hero {
+  position: relative; width:100%; height:90vh; overflow:hidden;
+}
+.hero img { width:100%; height:90vh; object-fit:cover; position:absolute; top:0; left:0; opacity:0; transition:1s; }
+.hero img.active { opacity:1; }
+.hero .overlay {
+  position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(13,71,161,0.5);
+  display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; text-align:center;
+}
+.hero .overlay h2 { font-size:48px; margin-bottom:20px; animation:fadeInDown 1s ease; }
+.hero .overlay p { font-size:20px; margin-bottom:30px; animation:fadeInUp 1s ease; }
+.hero .overlay button {
+  padding:15px 35px; font-size:18px; font-weight:700; border:none; border-radius:5px;
+  cursor:pointer; background:white; color:#0d47a1; transition:0.3s;
+}
+.hero .overlay button:hover { background:#b3e5fc; }
+
+@keyframes fadeInDown { 0%{opacity:0; transform:translateY(-50px);} 100%{opacity:1; transform:translateY(0);} }
+@keyframes fadeInUp { 0%{opacity:0; transform:translateY(50px);} 100%{opacity:1; transform:translateY(0);} }
+
+/* Sections */
+section { padding:100px 50px; text-align:center; }
+h2.section-title { font-size:36px; color:#0d47a1; margin-bottom:50px; position:relative; }
+h2.section-title::after { content:""; width:80px; height:4px; background:#2196f3; display:block; margin:10px auto; border-radius:2px; }
+
+/* Cards */
+.cards { display:flex; justify-content:center; flex-wrap:wrap; gap:30px; }
+.card {
+  background:white; padding:30px; border-radius:15px; box-shadow:0 8px 20px rgba(0,0,0,0.1); width:280px;
+  transition:0.5s; cursor:pointer;
+}
+.card:hover { transform:translateY(-10px); box-shadow:0 12px 25px rgba(0,0,0,0.2); }
+.card h3 { color:#0d47a1; margin-bottom:15px; }
+.card p { font-size:15px; line-height:1.6; }
+.card img { width:120px; height:120px; border-radius:50%; object-fit:cover; margin-bottom:15px; }
+
+/* Appointment Form */
+.contact form { max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+.contact input, .contact textarea { padding:15px; border-radius:8px; border:1px solid #ccc; font-size:16px; width:100%; }
+.contact button { padding:15px; font-size:18px; font-weight:700; border:none; border-radius:8px; background:#0d47a1; color:white; cursor:pointer; transition:0.3s; }
+.contact button:hover { background:#2196f3; }
+
+/* Testimonials */
+.testimonials { background:#e3f2fd; }
+.testimonials .card { width:300px; }
+
+/* Footer */
+footer { background:#0d47a1; color:white; text-align:center; padding:30px 0; }
+
+/* Responsive */
+@media(max-width:900px){ .cards { flex-direction:column; align-items:center; } header{padding:20px;} section{padding:80px 20px;} }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1>Issachar Medical Center</h1>
+  <nav>
+    <a href="#services">Services</a>
+    <a href="#doctors">Doctors</a>
+    <a href="#appointments">Appointments</a>
+    <a href="#testimonials">Testimonials</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section id="doctors">
+  <h2 class="section-title">Meet Our Doctors</h2>
+  <div class="cards">
+    <!-- Doctor Card 1 -->
+    <div class="card" onclick="openModal('doc1')">
+      <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Dr. John Doe">
+      <h3>Dr. John Doe</h3>
+      <p>General Practitioner</p>
+    </div>
+
+    <!-- Doctor Card 2 -->
+    <div class="card" onclick="openModal('doc2')">
+      <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Dr. Jane Smith">
+      <h3>Dr. Jane Smith</h3>
+      <p>Pediatrician</p>
+    </div>
+
+    <!-- Doctor Card 3 -->
+    <div class="card" onclick="openModal('doc3')">
+      <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Dr. Mark Lee">
+      <h3>Dr. Mark Lee</h3>
+      <p>Emergency Specialist</p>
+    </div>
+  </div>
+</section>
+
+<!-- Doctor Modals -->
+<div id="doc1" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('doc1')">&times;</span>
+    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Dr. John Doe">
+    <h2>Dr. John Doe</h2>
+    <p>General Practitioner with 10 years of experience in family medicine. Specializes in preventive care, routine checkups, and chronic disease management.</p>
+  </div>
+</div>
+
+<div id="doc2" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('doc2')">&times;</span>
+    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Dr. Jane Smith">
+    <h2>Dr. Jane Smith</h2>
+    <p>Pediatrician with expertise in child growth, immunizations, and adolescent health. Passionate about educating parents on healthy child development.</p>
+  </div>
+</div>
+
+<div id="doc3" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('doc3')">&times;</span>
+    <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Dr. Mark Lee">
+    <h2>Dr. Mark Lee</h2>
+    <p>Emergency Medicine Specialist providing rapid, lifesaving care. Skilled in trauma, critical care, and emergency procedures.</p>
+  </div>
+</div>
+
+<style>
+/* Modal Styles */
+.modal { display:none; position:fixed; z-index:2000; padding-top:100px; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.6); }
+.modal-content { background:white; margin:auto; padding:30px; border-radius:15px; width:80%; max-width:500px; text-align:center; position:relative; }
+.modal-content img { width:150px; height:150px; border-radius:50%; object-fit:cover; margin-bottom:20px; }
+.modal-content h2 { color:#0d47a1; margin-bottom:15px; }
+.modal-content p { font-size:16px; line-height:1.6; }
+.close { position:absolute; top:10px; right:20px; font-size:28px; font-weight:bold; cursor:pointer; color:#0d47a1; }
+.close:hover { color:#2196f3; }
+</style>
+
+<script>
+function openModal(id){ document.getElementById(id).style.display='block'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+// Close modal if clicked outside
+window.onclick=function(event){
+  const modals = document.querySelectorAll('.modal');
+  modals.forEach(m=>{
+    if(event.target==m){ m.style.display='none'; }
+  });
+}
+</script>
+
+<!-- Hero Section -->
+<section class="hero">
+  <img src="6e935?crop=entropy&cs=tinysrgb&fit=max&h=800&w=1200" class="active">
+  <img src="https://images.unsplash.com/photo-1588776814244-d0e787d79b57?crop=entropy&cs=tinysrgb&fit=max&h=800&w=1200">
+  <img src="https://images.unsplash.com/photo-1588776813938-7f9a78c7bb71?crop=entropy&cs=tinysrgb&fit=max&h=800&w=1200">
+  <div class="overlay">
+    <h2>Trusted Healthcare, Caring Hearts</h2>
+    <p>Providing modern medical services with compassion and professionalism.</p>
+    <button onclick="document.getElementById('appointments').scrollIntoView({behavior:'smooth'})">Book Appointment</button>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <h2 class="section-title">Our Services</h2>
+  <div class="cards">
+    <div class="card"><h3>General Consultation</h3><p>Comprehensive health checkups and medical advice for all ages.</p></div>
+    <div class="card"><h3>Emergency Care</h3><p>24/7 emergency services with quick response teams.</p></div>
+    <div class="card"><h3>Laboratory Services</h3><p>Accurate and fast testing using modern lab technology.</p></div>
+    <div class="card"><h3>Pediatric Care</h3><p>Specialized medical care for infants, children, and adolescents.</p></div>
+    <div class="card"><h3>Cardiology</h3><p>Heart checkups, monitoring, and treatment by expert cardiologists.</p></div>
+    <div class="card"><h3>Orthopedics</h3><p>Bone and joint care including surgery and rehabilitation.</p></div>
+  </div>
+</section>
+
+<!-- Doctors -->
+<section id="doctors">
+  <h2 class="section-title">Meet Our Doctors</h2>
+  <div class="cards">
+    <div class="card"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Dr. John Doe"><h3>Dr. John Doe</h3><p>General Practitioner</p></div>
+    <div class="card"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Dr. Jane Smith"><h3>Dr. Jane Smith</h3><p>Pediatrician</p></div>
+    <div class="card"><img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Dr. Mark Lee"><h3>Dr. Mark Lee</h3><p>Emergency Specialist</p></div>
+    <div class="card"><img src="https://randomuser.me/api/portraits/women/48.jpg" alt="Dr. Emily Rose"><h3>Dr. Emily Rose</h3><p>Cardiologist</p></div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials" class="testimonials">
+  <h2 class="section-title">What Patients Say</h2>
+  <div class="cards">
+    <div class="card"><p>"Excellent care and friendly staff. Highly recommend!"</p><h3>- Sarah K.</h3></div>
+    <div class="card"><p>"Professional doctors and quick service. Thank you!"</p><h3>- James M.</h3></div>
+    <div class="card"><p>"The best medical center I have ever visited."</p><h3>- Maria P.</h3></div>
+  </div>
+</section>
+
+<!-- Appointment Form -->
+<section id="appointments" class="contact">
+  <h2 class="section-title">Book an Appointment</h2>
+  <form id="appointmentForm">
+    <input type="text" placeholder="Your Name" required>
+    <input type="email" placeholder="Your Email" required>
+    <input type="tel" placeholder="Your Phone" required>
+    <input type="date" required>
+    <textarea rows="5" placeholder="Additional Notes"></textarea>
+    <button type="submit">Submit Appointment</button>
+  </form>
+</section>
+
+<!-- Contact Info -->
+<section id="contact">
+  <h2 class="section-title">Contact Us</h2>
+  <p>Email: info@issacharmedical.com | Phone: +234 800 000 0000</p>
+  <p>Address: 123 Blue Street, Lagos, Nigeria</p>
+</section>
+
+<!-- Footer -->
+<footer>
+  &copy; 2025 Issachar Medical Center. All Rights Reserved.
+</footer>
+
+<script>
+// Hero slider
+let slideIndex = 0;
+const slides = document.querySelectorAll('.hero img');
+setInterval(()=> {
+  slides[slideIndex].classList.remove('active');
+  slideIndex = (slideIndex+1)%slides.length;
+  slides[slideIndex].classList.add('active');
+},4000);
+
+// Appointment form alert
+document.getElementById('appointmentForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  alert('Thank you! Your appointment has been submitted.');
+  this.reset();
+});
+</script>
+
+</body>
+</html>
